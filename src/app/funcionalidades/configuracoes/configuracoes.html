@@ -1,1 +1,343 @@
-<p>configuracoes works!</p>
+
+<!--
+  Página de configurações do IrrigaFácil 2.0.
+
+  Centraliza o perfil, as preferências do usuário,
+  as notificações e as configurações gerais do sistema.
+-->
+
+<!-- Cabeçalho -->
+<header class="page-header">
+
+  <div>
+    <span class="section-label">PERSONALIZAÇÃO</span>
+    <h1>Configurações</h1>
+    <p>Personalize sua experiência e gerencie as preferências do sistema.</p>
+  </div>
+
+  <span class="settings-status">
+    <span class="status-dot"></span>
+    Sistema operacional
+  </span>
+
+</header>
+
+<!-- Perfil do usuário -->
+<section class="panel profile-panel">
+
+  <div class="section-heading">
+    <div>
+      <h2>Perfil do usuário</h2>
+      <p>Informações da conta utilizada na aplicação.</p>
+    </div>
+  </div>
+
+  <div class="profile-content">
+
+    <div class="profile-avatar">A</div>
+
+    <div class="profile-fields">
+
+      <div class="form-field">
+        <label for="nome">Nome completo</label>
+        <input
+          id="nome"
+          type="text"
+          [value]="perfil.nome"
+          readonly>
+      </div>
+
+      <div class="form-field">
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          [value]="perfil.email"
+          readonly>
+      </div>
+
+      <div class="form-field">
+        <label for="funcao">Perfil de acesso</label>
+        <input
+          id="funcao"
+          type="text"
+          [value]="perfil.funcao"
+          readonly>
+      </div>
+
+    </div>
+
+  </div>
+
+  <p class="profile-note">
+    Os dados do perfil serão gerenciados pela autenticação do sistema
+    quando a integração com o backend estiver disponível.
+  </p>
+
+</section>
+
+<!-- Preferências gerais -->
+<section class="panel">
+
+  <div class="section-heading">
+    <div>
+      <h2>Preferências gerais</h2>
+      <p>Defina como as informações serão apresentadas.</p>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+
+    <div class="form-field">
+      <label for="idioma">Idioma da aplicação</label>
+
+      <select
+        id="idioma"
+        [value]="preferencias.idioma"
+        (change)="alterarIdioma($any($event.target).value)">
+
+        <option value="Português (Brasil)">Português (Brasil)</option>
+        <option value="English">English</option>
+
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="temperatura">Unidade de temperatura</label>
+
+      <select
+        id="temperatura"
+        [value]="preferencias.unidadeTemperatura"
+        (change)="alterarTemperatura($any($event.target).value)">
+
+        <option value="Celsius (°C)">Celsius (°C)</option>
+        <option value="Fahrenheit (°F)">Fahrenheit (°F)</option>
+
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="intervalo">Intervalo de atualização</label>
+
+      <select
+        id="intervalo"
+        [value]="preferencias.intervaloAtualizacao"
+        (change)="alterarIntervalo($any($event.target).value)">
+
+        <option value="10">A cada 10 segundos</option>
+        <option value="30">A cada 30 segundos</option>
+        <option value="60">A cada 1 minuto</option>
+        <option value="300">A cada 5 minutos</option>
+
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Atualização automática -->
+  <div class="setting-row">
+
+    <div>
+      <strong>Atualização automática</strong>
+      <small>Atualizar os indicadores automaticamente.</small>
+    </div>
+
+    <label class="switch">
+      <input
+        type="checkbox"
+        [checked]="preferencias.atualizacaoAutomatica"
+        (change)="preferencias.atualizacaoAutomatica = $any($event.target).checked">
+
+      <span class="slider"></span>
+    </label>
+
+  </div>
+
+</section>
+
+<!-- Notificações -->
+<section class="panel">
+
+  <div class="section-heading">
+    <div>
+      <h2>Notificações</h2>
+      <p>Escolha quais eventos devem gerar notificações.</p>
+    </div>
+  </div>
+
+  <div class="settings-list">
+
+    <!-- Notificações de irrigação -->
+    <div class="setting-row">
+
+      <div class="setting-icon">💧</div>
+
+      <div class="setting-description">
+        <strong>Eventos de irrigação</strong>
+        <small>Notificações sobre início e conclusão da irrigação.</small>
+      </div>
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          [checked]="notificacoes.irrigacao"
+          (change)="notificacoes.irrigacao = $any($event.target).checked">
+
+        <span class="slider"></span>
+      </label>
+
+    </div>
+
+    <!-- Notificações de sensores -->
+    <div class="setting-row">
+
+      <div class="setting-icon">📡</div>
+
+      <div class="setting-description">
+        <strong>Sensores</strong>
+        <small>Alertas sobre desconexões e leituras dos dispositivos.</small>
+      </div>
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          [checked]="notificacoes.sensores"
+          (change)="notificacoes.sensores = $any($event.target).checked">
+
+        <span class="slider"></span>
+      </label>
+
+    </div>
+
+    <!-- Alertas do sistema -->
+    <div class="setting-row">
+
+      <div class="setting-icon">⚠️</div>
+
+      <div class="setting-description">
+        <strong>Alertas do sistema</strong>
+        <small>Notificações sobre falhas e situações críticas.</small>
+      </div>
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          [checked]="notificacoes.alertas"
+          (change)="notificacoes.alertas = $any($event.target).checked">
+
+        <span class="slider"></span>
+      </label>
+
+    </div>
+
+    <!-- Notificações de relatórios -->
+    <div class="setting-row">
+
+      <div class="setting-icon">📊</div>
+
+      <div class="setting-description">
+        <strong>Relatórios</strong>
+        <small>Resumo periódico de atividades e consumo de água.</small>
+      </div>
+
+      <label class="switch">
+        <input
+          type="checkbox"
+          [checked]="notificacoes.relatorios"
+          (change)="notificacoes.relatorios = $any($event.target).checked">
+
+        <span class="slider"></span>
+      </label>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- Configurações do sistema -->
+<section class="panel">
+
+  <div class="section-heading">
+    <div>
+      <h2>Operação do sistema</h2>
+      <p>Configure o comportamento inicial da irrigação.</p>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+
+    <div class="form-field">
+      <label for="modo">Modo padrão de operação</label>
+
+      <select
+        id="modo"
+        [value]="sistema.modoPadrao"
+        (change)="alterarModoPadrao($any($event.target).value)">
+
+        <option value="Automatico">Automático</option>
+        <option value="Manual">Manual</option>
+
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Confirmação de comandos -->
+  <div class="setting-row">
+
+    <div>
+      <strong>Confirmar comandos</strong>
+      <small>Solicitar confirmação antes de executar comandos de irrigação.</small>
+    </div>
+
+    <label class="switch">
+      <input
+        type="checkbox"
+        [checked]="sistema.confirmarComandos"
+        (change)="sistema.confirmarComandos = $any($event.target).checked">
+
+      <span class="slider"></span>
+    </label>
+
+  </div>
+
+</section>
+
+<!-- Ações -->
+<section class="settings-actions">
+
+  <button
+    type="button"
+    class="restore-button"
+    (click)="restaurarPadrao()">
+
+    Restaurar padrões
+
+  </button>
+
+  <button
+    type="button"
+    class="save-button"
+    (click)="salvarConfiguracoes()">
+
+    Salvar configurações
+
+  </button>
+
+</section>
+
+<!-- Mensagem de sucesso -->
+@if (mensagemSucesso) {
+  <div class="success-message" role="status">
+    <span>✓</span>
+    {{ mensagemSucesso }}
+  </div>
+}
+
+<!-- Aviso sobre a versão atual -->
+<div class="information-note">
+  <span>ℹ️</span>
+  Nesta versão, as configurações são demonstrativas e permanecem
+  somente enquanto a aplicação estiver aberta.
+</div>
