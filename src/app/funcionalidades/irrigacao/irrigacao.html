@@ -1,1 +1,273 @@
-<p>irrigacao works!</p>
+
+<!--
+  Página de controle de irrigação do IrrigaFácil 2.0.
+
+  Apresenta o estado do sistema, os controles dos setores,
+  indicadores de consumo e programações.
+
+  O layout e o menu lateral são compartilhados pelo App.
+-->
+
+<!-- Cabeçalho da funcionalidade -->
+<header class="page-header">
+
+  <div>
+    <span class="section-label">AUTOMAÇÃO</span>
+    <h1>Controle de Irrigação</h1>
+    <p>Gerencie o funcionamento e a programação da irrigação.</p>
+  </div>
+
+  <span class="connection-status">
+    <span class="connection-dot"></span>
+    Sistema conectado
+  </span>
+
+</header>
+
+<!-- Painel principal de controle -->
+<section class="control-banner">
+
+  <div class="control-information">
+
+    <span class="control-label">STATUS GERAL DO SISTEMA</span>
+
+    <h2>
+      {{ sistemaLigado ? 'Irrigação em funcionamento' : 'Irrigação desligada' }}
+    </h2>
+
+    <p>
+      {{ sistemaLigado
+        ? 'O sistema está executando atividades de irrigação.'
+        : 'O sistema está aguardando um novo comando.' }}
+    </p>
+
+    <div class="system-details">
+      <span>● {{ modoAutomatico ? 'Modo automático' : 'Modo manual' }}</span>
+      <span>● {{ setoresAtivos }} setores ativos</span>
+    </div>
+
+  </div>
+
+  <button
+    type="button"
+    class="main-control-button"
+    [class.turn-off]="sistemaLigado"
+    (click)="alternarSistema()">
+
+    <span>{{ sistemaLigado ? '⏻' : '▶' }}</span>
+    {{ sistemaLigado ? 'Desligar sistema' : 'Ligar sistema' }}
+
+  </button>
+
+</section>
+
+<!-- Indicadores de irrigação -->
+<section class="irrigation-metrics">
+
+  <article class="metric-card">
+    <div class="metric-icon water">💧</div>
+    <span>Consumo de água</span>
+    <strong>{{ consumoAgua }} L</strong>
+    <small>Consumo simulado hoje</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon clock">◷</div>
+    <span>Tempo de funcionamento</span>
+    <strong>{{ tempoFuncionamento }} min</strong>
+    <small>Tempo acumulado hoje</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon sector">◉</div>
+    <span>Setores ativos</span>
+    <strong>{{ setoresAtivos }} / {{ setores.length }}</strong>
+    <small>Setores em funcionamento</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon schedule">▦</div>
+    <span>Programações ativas</span>
+    <strong>{{ programacoesAtivas }}</strong>
+    <small>Horários configurados</small>
+  </article>
+
+</section>
+
+<!-- Configuração do modo de operação -->
+<section class="panel mode-panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Modo de operação</h2>
+      <p>Escolha como deseja controlar a irrigação.</p>
+    </div>
+  </div>
+
+  <div class="mode-options">
+
+    <button
+      type="button"
+      class="mode-option"
+      [class.selected]="modoAutomatico"
+      (click)="modoAutomatico = true">
+
+      <span class="mode-icon">🤖</span>
+
+      <div>
+        <strong>Automático</strong>
+        <small>O sistema segue as programações configuradas.</small>
+      </div>
+
+      <span class="selection-indicator"></span>
+
+    </button>
+
+    <button
+      type="button"
+      class="mode-option"
+      [class.selected]="!modoAutomatico"
+      (click)="modoAutomatico = false">
+
+      <span class="mode-icon">🎮</span>
+
+      <div>
+        <strong>Manual</strong>
+        <small>Você controla individualmente cada setor.</small>
+      </div>
+
+      <span class="selection-indicator"></span>
+
+    </button>
+
+  </div>
+
+</section>
+
+<!-- Setores de irrigação -->
+<section class="panel sectors-panel">
+
+  <div class="panel-heading">
+
+    <div>
+      <h2>Setores de irrigação</h2>
+      <p>Acompanhe e controle as áreas do seu sistema.</p>
+    </div>
+
+    <span class="sector-count">{{ setores.length }} setores</span>
+
+  </div>
+
+  <div class="sectors-grid">
+
+    @for (setor of setores; track setor.id) {
+
+      <article class="sector-card">
+
+        <div class="sector-header">
+          <div class="sector-icon">💧</div>
+
+          <span
+            class="sector-status"
+            [class.active]="setor.ativo">
+
+            {{ setor.ativo ? 'Ligado' : 'Desligado' }}
+
+          </span>
+        </div>
+
+        <h3>{{ setor.nome }}</h3>
+        <p class="sector-description">{{ setor.descricao }}</p>
+
+        <div class="sector-plant">
+          🌿 {{ setor.planta }}
+        </div>
+
+        <div class="sector-readings">
+
+          <div>
+            <span>Umidade do solo</span>
+            <strong>{{ setor.umidade }}%</strong>
+          </div>
+
+          <div>
+            <span>Duração prevista</span>
+            <strong>{{ setor.duracao }} min</strong>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="sector-button"
+          [disabled]="modoAutomatico"
+          (click)="alternarSetor(setor)">
+
+          {{ modoAutomatico
+            ? 'Controle automático'
+            : (setor.ativo ? 'Desligar setor' : 'Ligar setor') }}
+
+        </button>
+
+      </article>
+
+    }
+
+  </div>
+
+  @if (modoAutomatico) {
+    <p class="mode-hint">
+      ℹ️ Para controlar os setores individualmente, selecione o modo manual.
+    </p>
+  }
+
+</section>
+
+<!-- Programações -->
+<section class="panel schedules-panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Programação de irrigação</h2>
+      <p>Horários configurados para execução automática.</p>
+    </div>
+  </div>
+
+  <div class="schedule-list">
+
+    @for (programacao of programacoes; track programacao.id) {
+
+      <article class="schedule-item">
+
+        <div class="schedule-icon">◷</div>
+
+        <div class="schedule-information">
+          <strong>{{ programacao.nome }}</strong>
+          <small>
+            {{ programacao.dias }} · {{ programacao.duracao }} minutos
+          </small>
+        </div>
+
+        <strong class="schedule-time">{{ programacao.horario }}</strong>
+
+        <button
+          type="button"
+          class="schedule-toggle"
+          [class.enabled]="programacao.ativa"
+          [attr.aria-label]="programacao.ativa
+            ? 'Desativar programação'
+            : 'Ativar programação'"
+          [attr.aria-pressed]="programacao.ativa"
+          (click)="alternarProgramacao(programacao)">
+
+          {{ programacao.ativa ? 'Ativa' : 'Inativa' }}
+
+        </button>
+
+      </article>
+
+    }
+
+  </div>
+
+</section>
