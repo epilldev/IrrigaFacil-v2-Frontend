@@ -1,0 +1,219 @@
+
+<!--
+  Página principal do Dashboard do IrrigaFácil 2.0.
+
+  Este componente apresenta os indicadores gerais do sistema,
+  o monitoramento do solo, o status da irrigação e as atividades
+  recentes.
+
+  A sidebar e a estrutura principal ficam no componente App.
+  Por isso, este arquivo contém somente o conteúdo do Dashboard.
+-->
+
+<!-- Cabeçalho do Dashboard -->
+<header class="topbar">
+
+  <div>
+    <h1>Dashboard</h1>
+    <p>Visão geral do seu sistema de irrigação.</p>
+  </div>
+
+  <div class="status">
+    <span class="status-dot"></span>
+    Sistema operacional
+  </div>
+
+</header>
+
+<!-- Banner de boas-vindas -->
+<section class="welcome">
+
+  <span>MONITORAMENTO INTELIGENTE</span>
+
+  <h2>Olá! Bem-vindo ao IrrigaFácil 🌱</h2>
+
+  <p>
+    Acompanhe suas plantas e mantenha a irrigação sob controle.
+  </p>
+
+</section>
+
+<!-- Indicadores gerais do sistema -->
+<section class="metrics">
+
+  <article class="metric-card">
+
+    <div class="metric-heading">
+      <span>Umidade média do solo</span>
+      <span class="metric-icon">💧</span>
+    </div>
+
+    <h2>68%</h2>
+
+    <small class="positive">● Nível adequado</small>
+
+  </article>
+
+  <article class="metric-card">
+
+    <div class="metric-heading">
+      <span>Temperatura</span>
+      <span class="metric-icon">🌡️</span>
+    </div>
+
+    <h2>26°C</h2>
+
+    <small>Temperatura ambiente</small>
+
+  </article>
+
+  <article class="metric-card">
+
+    <div class="metric-heading">
+      <span>Plantas cadastradas</span>
+      <span class="metric-icon">🌿</span>
+    </div>
+
+    <h2>12</h2>
+
+    <small>Em monitoramento</small>
+
+  </article>
+
+  <article class="metric-card">
+
+    <div class="metric-heading">
+      <span>Irrigações hoje</span>
+      <span class="metric-icon">🚿</span>
+    </div>
+
+    <h2>4</h2>
+
+    <small>Execuções realizadas</small>
+
+  </article>
+
+</section>
+
+<!-- Área de monitoramento e controle -->
+<section class="content-grid">
+
+  <!-- Monitoramento do solo -->
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <h3>Monitoramento do solo</h3>
+        <p>Última leitura dos sensores</p>
+      </div>
+
+      <span class="live-tag">● AO VIVO</span>
+
+    </div>
+
+    <div class="soil-reading">
+
+      <div>
+        <span>Umidade atual</span>
+        <strong>68%</strong>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-value"></div>
+      </div>
+
+      <small>Faixa ideal de umidade: 50% a 80%</small>
+
+    </div>
+
+  </article>
+
+  <!-- Status da irrigação -->
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <h3>Status da irrigação</h3>
+        <p>Equipamento principal</p>
+      </div>
+
+    </div>
+
+    <div class="irrigation-status">
+
+      <div class="water-icon">💧</div>
+
+      <div>
+        <strong>Desligado</strong>
+        <small>Sistema em modo automático</small>
+      </div>
+
+    </div>
+
+    <button
+      class="action-button"
+      type="button"
+      routerLink="/irrigacao">
+      Visualizar controle
+    </button>
+
+  </article>
+
+</section>
+
+<!-- Atividades recentes -->
+<section class="panel activity">
+
+  <div class="panel-heading">
+
+    <div>
+      <h3>Atividades recentes</h3>
+      <p>Últimos acontecimentos do sistema</p>
+    </div>
+
+    <a routerLink="/historico">Ver histórico completo</a>
+
+  </div>
+
+  <div class="activity-row">
+
+    <span class="activity-icon">💧</span>
+
+    <div>
+      <strong>Irrigação finalizada</strong>
+      <small>Setor principal de plantas</small>
+    </div>
+
+    <time>Hoje</time>
+
+  </div>
+
+  <div class="activity-row">
+
+    <span class="activity-icon">🌿</span>
+
+    <div>
+      <strong>Monitoramento atualizado</strong>
+      <small>Leitura de umidade do solo: 68%</small>
+    </div>
+
+    <time>Hoje</time>
+
+  </div>
+
+  <div class="activity-row">
+
+    <span class="activity-icon">🌡️</span>
+
+    <div>
+      <strong>Temperatura registrada</strong>
+      <small>Temperatura ambiente: 26°C</small>
+    </div>
+
+    <time>Hoje</time>
+
+  </div>
+
+</section>

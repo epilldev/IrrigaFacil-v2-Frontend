@@ -1,1 +1,23 @@
-/* You can add global styles to this file, and also import other style files */
+
+/*
+ * Estilos globais do IrrigaFácil 2.0.
+ *
+ * Define o comportamento básico dos elementos HTML
+ * e a tipografia padrão da aplicação.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: #f5f7f5;
+  color: #24352c;
+}
