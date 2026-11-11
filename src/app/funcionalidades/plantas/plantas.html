@@ -1,1 +1,163 @@
-<p>plantas works!</p>
+
+<!--
+  Página Minhas Plantas do IrrigaFácil 2.0.
+
+  Apresenta o resumo das plantas cadastradas,
+  indicadores de saúde e cartões individuais.
+
+  A estrutura principal e o menu lateral pertencem ao App.
+-->
+
+<!-- Cabeçalho da funcionalidade -->
+<header class="page-header">
+
+  <div>
+    <span class="section-label">GERENCIAMENTO</span>
+    <h1>Minhas Plantas</h1>
+    <p>Gerencie suas plantas e acompanhe as condições de cultivo.</p>
+  </div>
+
+  <div class="header-actions">
+    <span class="plant-counter">🌱 {{ totalPlantas }} plantas cadastradas</span>
+  </div>
+
+</header>
+
+<!-- Indicadores da página -->
+<section class="plant-metrics">
+
+  <article class="summary-card">
+    <div class="summary-icon total-icon">🌿</div>
+    <div>
+      <span>Total de plantas</span>
+      <strong>{{ totalPlantas }}</strong>
+      <small>Plantas cadastradas</small>
+    </div>
+  </article>
+
+  <article class="summary-card">
+    <div class="summary-icon healthy-icon">✓</div>
+    <div>
+      <span>Plantas saudáveis</span>
+      <strong>{{ plantasSaudaveis }}</strong>
+      <small>Em boas condições</small>
+    </div>
+  </article>
+
+  <article class="summary-card">
+    <div class="summary-icon attention-icon">!</div>
+    <div>
+      <span>Precisam de atenção</span>
+      <strong>{{ plantasComAtencao }}</strong>
+      <small>Verifique a umidade</small>
+    </div>
+  </article>
+
+</section>
+
+<!-- Área de pesquisa e listagem -->
+<section class="plants-section">
+
+  <div class="section-heading">
+    <div>
+      <h2>Suas plantas</h2>
+      <p>Acompanhe individualmente cada planta cadastrada.</p>
+    </div>
+
+    <span class="results-count">
+      {{ plantasFiltradas.length }} resultados
+    </span>
+  </div>
+
+  <!-- Pesquisa de plantas -->
+  <div class="search-container">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+      type="search"
+      placeholder="Pesquisar por nome, espécie ou localização..."
+      aria-label="Pesquisar plantas"
+      [(value)]="termoPesquisa"
+      (input)="termoPesquisa = $any($event.target).value"
+    />
+
+  </div>
+
+  <!-- Cartões das plantas -->
+  <div class="plants-grid">
+
+    @for (planta of plantasFiltradas; track planta.id) {
+
+      <article class="plant-card">
+
+        <div class="plant-card-header">
+
+          <div class="plant-image">
+            {{ planta.icone }}
+          </div>
+
+          <span
+            class="plant-status"
+            [class.healthy]="planta.status === 'Saudável'"
+            [class.attention]="planta.status === 'Atenção'"
+            [class.critical]="planta.status === 'Crítico'">
+
+            {{ planta.status }}
+
+          </span>
+
+        </div>
+
+        <div class="plant-information">
+
+          <h3>{{ planta.nome }}</h3>
+          <p class="plant-species">{{ planta.especie }}</p>
+
+          <div class="plant-location">
+            <span>⌖</span>
+            {{ planta.localizacao }}
+          </div>
+
+        </div>
+
+        <div class="plant-readings">
+
+          <div class="reading">
+
+            <div class="reading-heading">
+              <span>💧 Umidade do solo</span>
+              <strong>{{ planta.umidade }}%</strong>
+            </div>
+
+            <div class="reading-track">
+              <div
+                class="reading-value"
+                [style.width.%]="planta.umidade">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="reading-footer">
+            <span>🌡️ Temperatura</span>
+            <strong>{{ planta.temperatura }}°C</strong>
+          </div>
+
+        </div>
+
+      </article>
+
+    } @empty {
+
+      <div class="empty-state">
+        <span>🔎</span>
+        <h3>Nenhuma planta encontrada</h3>
+        <p>Tente pesquisar por outro nome, espécie ou localização.</p>
+      </div>
+
+    }
+
+  </div>
+
+</section>
