@@ -1,1 +1,203 @@
-<p>sensores works!</p>
+
+<!--
+  Página de monitoramento dos sensores.
+
+  Apresenta indicadores de conexão, dispositivos cadastrados
+  e suas respectivas leituras.
+-->
+
+<!-- Cabeçalho -->
+<header class="page-header">
+
+  <div>
+    <span class="section-label">MONITORAMENTO INTELIGENTE</span>
+    <h1>Sensores</h1>
+    <p>Acompanhe os dispositivos e monitore as condições do ambiente.</p>
+  </div>
+
+  <span class="connection-status">
+    <span class="connection-dot"></span>
+    Monitoramento de dispositivos
+  </span>
+
+</header>
+
+<!-- Indicadores gerais -->
+<section class="sensor-metrics">
+
+  <article class="metric-card">
+    <div class="metric-icon total-icon">◉</div>
+    <span>Total de sensores</span>
+    <strong>{{ totalSensores }}</strong>
+    <small>Dispositivos cadastrados</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon online-icon">✓</div>
+    <span>Sensores online</span>
+    <strong>{{ sensoresOnline }}</strong>
+    <small>Enviando leituras</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon offline-icon">!</div>
+    <span>Sensores offline</span>
+    <strong>{{ sensoresOffline }}</strong>
+    <small>Sem comunicação recente</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-icon availability-icon">⌁</div>
+    <span>Disponibilidade</span>
+    <strong>{{ disponibilidade }}%</strong>
+    <small>Dos dispositivos cadastrados</small>
+  </article>
+
+</section>
+
+<!-- Visão geral da conexão -->
+<section class="panel connection-panel">
+
+  <div class="connection-information">
+
+    <div class="connection-symbol">📡</div>
+
+    <div>
+      <h2>Conectividade dos sensores</h2>
+      <p>Acompanhe a disponibilidade dos dispositivos cadastrados.</p>
+    </div>
+
+  </div>
+
+  <div class="availability-information">
+    <strong>{{ sensoresOnline }} de {{ totalSensores }}</strong>
+    <span>sensores conectados</span>
+  </div>
+
+  <div class="availability-track">
+    <div
+      class="availability-value"
+      [style.width.%]="disponibilidade">
+    </div>
+  </div>
+
+</section>
+
+<!-- Lista de dispositivos -->
+<section class="panel devices-panel">
+
+  <div class="section-heading">
+
+    <div>
+      <h2>Dispositivos cadastrados</h2>
+      <p>Leituras e condições atuais dos sensores.</p>
+    </div>
+
+    <span class="results-count">
+      {{ sensoresFiltrados.length }} dispositivos
+    </span>
+
+  </div>
+
+  <!-- Pesquisa -->
+  <div class="search-container">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+      type="search"
+      placeholder="Pesquisar por sensor, tipo ou localização..."
+      aria-label="Pesquisar sensores"
+      [value]="termoPesquisa"
+      (input)="termoPesquisa = $any($event.target).value">
+
+  </div>
+
+  <!-- Tabela de sensores -->
+  <div class="table-container">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Dispositivo</th>
+          <th>Localização</th>
+          <th>Última leitura</th>
+          <th>Valor registrado</th>
+          <th>Conexão</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (sensor of sensoresFiltrados; track sensor.id) {
+
+          <tr>
+
+            <td>
+              <div class="device-information">
+
+                <div class="device-icon">
+                  {{ sensor.icone }}
+                </div>
+
+                <div>
+                  <strong>{{ sensor.nome }}</strong>
+                  <small>{{ sensor.tipo }}</small>
+                </div>
+
+              </div>
+            </td>
+
+            <td>{{ sensor.localizacao }}</td>
+
+            <td>{{ sensor.ultimaLeitura }}</td>
+
+            <td>
+              <strong class="reading-value">
+                {{ sensor.leitura }} {{ sensor.unidade }}
+              </strong>
+            </td>
+
+            <td>
+              <span
+                class="device-status"
+                [class.online]="sensor.status === 'Online'"
+                [class.offline]="sensor.status === 'Offline'">
+
+                <span class="status-dot"></span>
+                {{ sensor.status }}
+
+              </span>
+            </td>
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <span>🔎</span>
+                <strong>Nenhum sensor encontrado</strong>
+                <p>Tente pesquisar por outro dispositivo.</p>
+              </div>
+            </td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>
+
+<!-- Informação sobre os dados -->
+<div class="information-note">
+  <span>ℹ️</span>
+  Os valores apresentados são simulados e serão substituídos
+  pelas leituras reais dos dispositivos na integração com o backend.
+</div>
