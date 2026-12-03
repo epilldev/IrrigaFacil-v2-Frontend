@@ -1,5 +1,6 @@
 
 import { Component } from '@angular/core';
+import { normalizarTexto } from '../../utils/texto';
 
 /**
  * Representa uma planta cadastrada no sistema.
@@ -104,16 +105,16 @@ export class Plantas {
    * Retorna as plantas de acordo com o texto pesquisado.
    */
   get plantasFiltradas(): Planta[] {
-    const termo = this.termoPesquisa.trim().toLowerCase();
+    const termo = normalizarTexto(this.termoPesquisa.trim());
 
     if (!termo) {
       return this.plantas;
     }
 
     return this.plantas.filter(planta =>
-      planta.nome.toLowerCase().includes(termo) ||
-      planta.especie.toLowerCase().includes(termo) ||
-      planta.localizacao.toLowerCase().includes(termo)
+      normalizarTexto(planta.nome).includes(termo) ||
+      normalizarTexto(planta.especie).includes(termo) ||
+      normalizarTexto(planta.localizacao).includes(termo)
     );
   }
 

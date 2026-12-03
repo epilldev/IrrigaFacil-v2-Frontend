@@ -1,5 +1,6 @@
 
 import { Component } from '@angular/core';
+import { normalizarTexto } from '../../utils/texto';
 
 /**
  * Representa um sensor cadastrado no IrrigaFácil.
@@ -108,16 +109,16 @@ export class Sensores {
 
   /** Filtra os sensores por nome, tipo ou localização. */
   get sensoresFiltrados(): Sensor[] {
-    const termo = this.termoPesquisa.trim().toLowerCase();
+    const termo = normalizarTexto(this.termoPesquisa.trim());
 
     if (!termo) {
       return this.sensores;
     }
 
     return this.sensores.filter(sensor =>
-      sensor.nome.toLowerCase().includes(termo) ||
-      sensor.tipo.toLowerCase().includes(termo) ||
-      sensor.localizacao.toLowerCase().includes(termo)
+      normalizarTexto(sensor.nome).includes(termo) ||
+      normalizarTexto(sensor.tipo).includes(termo) ||
+      normalizarTexto(sensor.localizacao).includes(termo)
     );
   }
 

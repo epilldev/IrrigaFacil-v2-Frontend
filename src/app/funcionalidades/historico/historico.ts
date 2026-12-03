@@ -1,5 +1,6 @@
 
 import { Component } from '@angular/core';
+import { normalizarTexto } from '../../utils/texto';
 
 /**
  * Categorias disponíveis para os eventos do histórico.
@@ -138,7 +139,7 @@ export class Historico {
 
   /** Retorna os eventos conforme os filtros selecionados. */
   get eventosFiltrados(): EventoHistorico[] {
-    const termo = this.termoPesquisa.trim().toLowerCase();
+    const termo = normalizarTexto(this.termoPesquisa.trim());
 
     return this.eventos.filter(evento => {
       const correspondeAoTipo =
@@ -147,9 +148,9 @@ export class Historico {
 
       const correspondeAPesquisa =
         !termo ||
-        evento.titulo.toLowerCase().includes(termo) ||
-        evento.descricao.toLowerCase().includes(termo) ||
-        evento.localizacao.toLowerCase().includes(termo);
+        normalizarTexto(evento.titulo).includes(termo) ||
+        normalizarTexto(evento.descricao).includes(termo) ||
+        normalizarTexto(evento.localizacao).includes(termo);
 
       return correspondeAoTipo && correspondeAPesquisa;
     });

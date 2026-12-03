@@ -1,6 +1,6 @@
 
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 /**
  * Componente responsável pela exibição do painel principal
@@ -14,8 +14,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
   // Diretivas necessárias para navegação entre funcionalidades.
   imports: [
-    RouterLink,
-    RouterLinkActive
+    RouterLink
   ],
 
   // Arquivos responsáveis pela estrutura e aparência do componente.

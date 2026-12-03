@@ -78,7 +78,7 @@
       type="search"
       placeholder="Pesquisar por nome, espécie ou localização..."
       aria-label="Pesquisar plantas"
-      [(value)]="termoPesquisa"
+      [value]="termoPesquisa"
       (input)="termoPesquisa = $any($event.target).value"
     />
 

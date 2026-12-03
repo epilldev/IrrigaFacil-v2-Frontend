@@ -18,4 +18,15 @@ describe('Sensores', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('filters sensors by name, type, and location without matching accents', () => {
+    component.termoPesquisa = 'TEMPERATURA';
+    expect(component.sensoresFiltrados).toHaveLength(2);
+
+    component.termoPesquisa = 'jardim interno';
+    expect(component.sensoresFiltrados.map(sensor => sensor.id)).toEqual([5]);
+
+    component.termoPesquisa = 'umidade do solo';
+    expect(component.sensoresFiltrados).toHaveLength(3);
+  });
 });
