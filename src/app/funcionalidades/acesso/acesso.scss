@@ -1,0 +1,45 @@
+/* Estilos das telas de entrada e cadastro. */
+
+:host {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 70px);
+}
+
+.access-card {
+  width: min(100%, 460px);
+  background: white;
+  border: 1px solid #e9eeea;
+  border-radius: 15px;
+  padding: 32px;
+
+  h1 {
+    font-size: 23px;
+    margin: 14px 0 6px;
+  }
+
+  > p {
+    color: #6b7a71;
+    font-size: 13px;
+    margin: 0 0 24px;
+  }
+
+  form {
+    display: grid;
+    gap: 16px;
+  }
+
+  footer {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 13px;
+
+    a {
+      color: #26794f;
+    }
+  }
+}
+
+.brand-icon {
+  font-size: 34px;
+}

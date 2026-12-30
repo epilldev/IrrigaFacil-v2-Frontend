@@ -1,36 +1,25 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FiltroHistorico, PaginaHistorico } from '../../nucleo/modelos';
+import { criarPagina } from '../../nucleo/teste';
 import { Historico } from './historico';
 
 describe('Historico', () => {
-  let component: Historico;
-  let fixture: ComponentFixture<Historico>;
+  const resposta: PaginaHistorico = {
+    itens: [], totalFiltrado: 45, total: 45, totalIrrigacoes: 1, totalSensores: 2, totalAlertas: 3,
+  };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Historico],
-    }).compileComponents();
+  it('filters by category and page, and clears the filters', async () => {
+    const obterHistorico = vi.fn(async (_: FiltroHistorico) => resposta);
+    const { pagina } = await criarPagina(Historico, { obterHistorico });
+    expect(pagina.totalPaginas()).toBe(3);
 
-    fixture = TestBed.createComponent(Historico);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
+    pagina.irPara(2);
+    expect(obterHistorico.mock.lastCall?.[0]).toMatchObject({ tipo: '', pagina: 2 });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    pagina.filtrar('Sensor');
+    expect(obterHistorico.mock.lastCall?.[0]).toMatchObject({ tipo: 'Sensor', pagina: 1 });
 
-  it('filters events by category and search, and clears both filters', () => {
-    component.tipoSelecionado = 'Sensor';
-    component.termoPesquisa = 'horta';
-    expect(component.eventosFiltrados).toHaveLength(1);
-
-    component.tipoSelecionado = 'Irrigação';
-    component.termoPesquisa = 'IRRIGACAO';
-    expect(component.eventosFiltrados).toHaveLength(3);
-
-    component.limparFiltros();
-    expect(component.eventosFiltrados).toHaveLength(component.totalEventos);
-    expect(component.termoPesquisa).toBe('');
-    expect(component.tipoSelecionado).toBe('Todos');
+    pagina.pesquisar('horta');
+    pagina.limparFiltros();
+    expect(obterHistorico.mock.lastCall?.[0]).toMatchObject({ tipo: '', busca: '', pagina: 1 });
   });
 });

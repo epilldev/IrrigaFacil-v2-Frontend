@@ -1,4 +1,3 @@
-
 <!--
   Página principal do Dashboard do IrrigaFácil 2.0.
 
@@ -11,209 +10,163 @@
 -->
 
 <!-- Cabeçalho do Dashboard -->
-<header class="topbar">
+<header class="page-header">
 
   <div>
     <h1>Dashboard</h1>
     <p>Visão geral do seu sistema de irrigação.</p>
   </div>
 
-  <div class="status">
-    <span class="status-dot"></span>
-    Sistema operacional
-  </div>
+  @if (dados.valor(); as painel) {
+    <span class="status-pill">
+      <span class="status-dot" [class.off]="!painel.sistemaLigado"></span>
+      {{ painel.sistemaLigado ? 'Sistema ligado' : 'Sistema desligado' }}
+    </span>
+  }
 
 </header>
 
+<app-mensagens [erroCarga]="dados.erro()" />
+
 <!-- Banner de boas-vindas -->
 <section class="welcome">
-
   <span>MONITORAMENTO INTELIGENTE</span>
-
-  <h2>Olá! Bem-vindo ao IrrigaFácil 🌱</h2>
-
-  <p>
-    Acompanhe suas plantas e mantenha a irrigação sob controle.
-  </p>
-
+  <h2>Olá, {{ usuario()?.nome }}! 🌱</h2>
+  <p>{{ usuario()?.nomeHorta }} · {{ usuario()?.localizacao }}</p>
 </section>
 
-<!-- Indicadores gerais do sistema -->
-<section class="metrics">
+@if (dados.valor(); as painel) {
 
-  <article class="metric-card">
+  <!-- Indicadores gerais do sistema -->
+  <section class="metrics-grid">
 
-    <div class="metric-heading">
+    <article class="metric-card">
+      <div class="metric-icon">💧</div>
       <span>Umidade média do solo</span>
-      <span class="metric-icon">💧</span>
-    </div>
+      <strong>{{ painel.umidadeMedia | medida: 'UmidadeSolo' }}</strong>
+      <small [class.positive]="nivelUmidade() === 'Nível adequado'">{{ nivelUmidade() }}</small>
+    </article>
 
-    <h2>68%</h2>
+    <article class="metric-card">
+      <div class="metric-icon yellow">🌡️</div>
+      <span>Temperatura média</span>
+      <strong>{{ painel.temperaturaMedia | medida: 'TemperaturaAmbiente' : unidade() }}</strong>
+      <small>Temperatura ambiente</small>
+    </article>
 
-    <small class="positive">● Nível adequado</small>
+    <article class="metric-card">
+      <div class="metric-icon">🌿</div>
+      <span>Plantas ativas</span>
+      <strong>{{ painel.totalPlantas }}</strong>
+      <small>{{ painel.plantasComAtencao }} precisam de atenção</small>
+    </article>
 
-  </article>
-
-  <article class="metric-card">
-
-    <div class="metric-heading">
-      <span>Temperatura</span>
-      <span class="metric-icon">🌡️</span>
-    </div>
-
-    <h2>26°C</h2>
-
-    <small>Temperatura ambiente</small>
-
-  </article>
-
-  <article class="metric-card">
-
-    <div class="metric-heading">
-      <span>Plantas cadastradas</span>
-      <span class="metric-icon">🌿</span>
-    </div>
-
-    <h2>12</h2>
-
-    <small>Em monitoramento</small>
-
-  </article>
-
-  <article class="metric-card">
-
-    <div class="metric-heading">
+    <article class="metric-card">
+      <div class="metric-icon blue">🚿</div>
       <span>Irrigações hoje</span>
-      <span class="metric-icon">🚿</span>
-    </div>
+      <strong>{{ painel.irrigacoesHoje }}</strong>
+      <small>Execuções iniciadas</small>
+    </article>
 
-    <h2>4</h2>
+  </section>
 
-    <small>Execuções realizadas</small>
+  <!-- Área de monitoramento e controle -->
+  <section class="content-grid">
 
-  </article>
+    <!-- Monitoramento do solo -->
+    <article class="panel">
 
-</section>
+      <div class="section-heading">
+        <div>
+          <h2>Monitoramento do solo</h2>
+          <p>
+            @if (painel.ultimaLeituraEm) {
+              Última leitura em {{ painel.ultimaLeituraEm | date: 'dd/MM/yyyy HH:mm' }}
+            } @else {
+              Nenhuma leitura registrada
+            }
+          </p>
+        </div>
+        <span class="tag" [class.green]="painel.origemLeituras === 'Sensores'">
+          {{ painel.origemLeituras === 'Sensores' ? 'Via sensores' : 'Leituras manuais' }}
+        </span>
+      </div>
 
-<!-- Área de monitoramento e controle -->
-<section class="content-grid">
+      <div class="soil-reading">
+        <div>
+          <span>Umidade atual</span>
+          <strong>{{ painel.umidadeMedia | medida: 'UmidadeSolo' }}</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-value" [style.width.%]="painel.umidadeMedia ?? 0"></div>
+        </div>
+        @if (painel.umidadeIdealMinima !== null) {
+          <small>
+            Faixa ideal média das plantas:
+            {{ painel.umidadeIdealMinima }}% a {{ painel.umidadeIdealMaxima }}%
+          </small>
+        }
+      </div>
 
-  <!-- Monitoramento do solo -->
-  <article class="panel">
+    </article>
 
-    <div class="panel-heading">
+    <!-- Status da irrigação -->
+    <article class="panel">
 
+      <div class="section-heading">
+        <div>
+          <h2>Status da irrigação</h2>
+          <p>{{ painel.modoAutomatico ? 'Modo automático' : 'Modo manual' }}</p>
+        </div>
+      </div>
+
+      <div class="irrigation-status">
+        <div class="water-icon">💧</div>
+        <div>
+          @if (painel.setoresIrrigando.length) {
+            <strong>Irrigando</strong>
+            <small>{{ painel.setoresIrrigando.join(', ') }}</small>
+          } @else {
+            <strong>{{ painel.sistemaLigado ? 'Em espera' : 'Desligado' }}</strong>
+            <small>Nenhum setor em funcionamento</small>
+          }
+        </div>
+      </div>
+
+      <button class="btn full" type="button" routerLink="/irrigacao">Visualizar controle</button>
+
+    </article>
+
+  </section>
+
+  <!-- Atividades recentes -->
+  <section class="panel">
+
+    <div class="section-heading">
       <div>
-        <h3>Monitoramento do solo</h3>
-        <p>Última leitura dos sensores</p>
+        <h2>Atividades recentes</h2>
+        <p>Últimos acontecimentos do sistema</p>
       </div>
-
-      <span class="live-tag">● AO VIVO</span>
-
+      <a class="history-link" routerLink="/historico">Ver histórico completo</a>
     </div>
 
-    <div class="soil-reading">
-
-      <div>
-        <span>Umidade atual</span>
-        <strong>68%</strong>
+    @for (evento of painel.atividades; track evento.id) {
+      <article class="event-item">
+        <span class="event-icon">{{ icones[evento.tipo] }}</span>
+        <div>
+          <strong>{{ evento.titulo }}</strong>
+          <p>{{ evento.descricao }}</p>
+          <small>📍 {{ evento.localizacao }}</small>
+        </div>
+        <time>{{ evento.ocorridoEm | date: 'dd/MM HH:mm' }}</time>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <strong>Nenhuma atividade recente</strong>
+        <p>Os eventos escolhidos em Configurações aparecem aqui.</p>
       </div>
+    }
 
-      <div class="progress-track">
-        <div class="progress-value"></div>
-      </div>
+  </section>
 
-      <small>Faixa ideal de umidade: 50% a 80%</small>
-
-    </div>
-
-  </article>
-
-  <!-- Status da irrigação -->
-  <article class="panel">
-
-    <div class="panel-heading">
-
-      <div>
-        <h3>Status da irrigação</h3>
-        <p>Equipamento principal</p>
-      </div>
-
-    </div>
-
-    <div class="irrigation-status">
-
-      <div class="water-icon">💧</div>
-
-      <div>
-        <strong>Desligado</strong>
-        <small>Sistema em modo automático</small>
-      </div>
-
-    </div>
-
-    <button
-      class="action-button"
-      type="button"
-      routerLink="/irrigacao">
-      Visualizar controle
-    </button>
-
-  </article>
-
-</section>
-
-<!-- Atividades recentes -->
-<section class="panel activity">
-
-  <div class="panel-heading">
-
-    <div>
-      <h3>Atividades recentes</h3>
-      <p>Últimos acontecimentos do sistema</p>
-    </div>
-
-    <a routerLink="/historico">Ver histórico completo</a>
-
-  </div>
-
-  <div class="activity-row">
-
-    <span class="activity-icon">💧</span>
-
-    <div>
-      <strong>Irrigação finalizada</strong>
-      <small>Setor principal de plantas</small>
-    </div>
-
-    <time>Hoje</time>
-
-  </div>
-
-  <div class="activity-row">
-
-    <span class="activity-icon">🌿</span>
-
-    <div>
-      <strong>Monitoramento atualizado</strong>
-      <small>Leitura de umidade do solo: 68%</small>
-    </div>
-
-    <time>Hoje</time>
-
-  </div>
-
-  <div class="activity-row">
-
-    <span class="activity-icon">🌡️</span>
-
-    <div>
-      <strong>Temperatura registrada</strong>
-      <small>Temperatura ambiente: 26°C</small>
-    </div>
-
-    <time>Hoje</time>
-
-  </div>
-
-</section>
+}

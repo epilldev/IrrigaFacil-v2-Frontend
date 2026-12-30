@@ -1,273 +1,346 @@
-
 <!--
   Página de controle de irrigação do IrrigaFácil 2.0.
 
   Apresenta o estado do sistema, os controles dos setores,
   indicadores de consumo e programações.
-
-  O layout e o menu lateral são compartilhados pelo App.
 -->
 
 <!-- Cabeçalho da funcionalidade -->
 <header class="page-header">
-
   <div>
     <span class="section-label">AUTOMAÇÃO</span>
     <h1>Controle de Irrigação</h1>
     <p>Gerencie o funcionamento e a programação da irrigação.</p>
   </div>
-
-  <span class="connection-status">
-    <span class="connection-dot"></span>
-    Sistema conectado
-  </span>
-
 </header>
 
-<!-- Painel principal de controle -->
-<section class="control-banner">
+<app-mensagens [operacao]="operacao" [erroCarga]="dados.erro()" />
 
-  <div class="control-information">
+@if (dados.valor(); as estado) {
 
-    <span class="control-label">STATUS GERAL DO SISTEMA</span>
+  <!-- Painel principal de controle -->
+  <section class="control-banner">
 
-    <h2>
-      {{ sistemaLigado ? 'Irrigação em funcionamento' : 'Irrigação desligada' }}
-    </h2>
+    <div class="control-information">
+      <span class="control-label">STATUS GERAL DO SISTEMA</span>
 
-    <p>
-      {{ sistemaLigado
-        ? 'O sistema está executando atividades de irrigação.'
-        : 'O sistema está aguardando um novo comando.' }}
-    </p>
+      @if (!estado.sistemaLigado) {
+        <h2>Sistema desligado</h2>
+        <p>Nenhum setor será irrigado enquanto o sistema estiver desligado.</p>
+      } @else if (setoresAtivos()) {
+        <h2>Irrigação em funcionamento</h2>
+        <p>Os setores são desligados ao fim da duração prevista.</p>
+      } @else {
+        <h2>Sistema em espera</h2>
+        <p>
+          {{ estado.modoAutomatico
+            ? 'A irrigação começará no horário das programações ativas.'
+            : 'Ligue um setor para iniciar a irrigação.' }}
+        </p>
+      }
 
-    <div class="system-details">
-      <span>● {{ modoAutomatico ? 'Modo automático' : 'Modo manual' }}</span>
-      <span>● {{ setoresAtivos }} setores ativos</span>
+      <div class="system-details">
+        <span>● {{ estado.modoAutomatico ? 'Modo automático' : 'Modo manual' }}</span>
+        <span>● {{ setoresAtivos() }} setores ativos</span>
+      </div>
     </div>
-
-  </div>
-
-  <button
-    type="button"
-    class="main-control-button"
-    [class.turn-off]="sistemaLigado"
-    (click)="alternarSistema()">
-
-    <span>{{ sistemaLigado ? '⏻' : '▶' }}</span>
-    {{ sistemaLigado ? 'Desligar sistema' : 'Ligar sistema' }}
-
-  </button>
-
-</section>
-
-<!-- Indicadores de irrigação -->
-<section class="irrigation-metrics">
-
-  <article class="metric-card">
-    <div class="metric-icon water">💧</div>
-    <span>Consumo de água</span>
-    <strong>{{ consumoAgua }} L</strong>
-    <small>Consumo simulado hoje</small>
-  </article>
-
-  <article class="metric-card">
-    <div class="metric-icon clock">◷</div>
-    <span>Tempo de funcionamento</span>
-    <strong>{{ tempoFuncionamento }} min</strong>
-    <small>Tempo acumulado hoje</small>
-  </article>
-
-  <article class="metric-card">
-    <div class="metric-icon sector">◉</div>
-    <span>Setores ativos</span>
-    <strong>{{ setoresAtivos }} / {{ setores.length }}</strong>
-    <small>Setores em funcionamento</small>
-  </article>
-
-  <article class="metric-card">
-    <div class="metric-icon schedule">▦</div>
-    <span>Programações ativas</span>
-    <strong>{{ programacoesAtivas }}</strong>
-    <small>Horários configurados</small>
-  </article>
-
-</section>
-
-<!-- Configuração do modo de operação -->
-<section class="panel mode-panel">
-
-  <div class="panel-heading">
-    <div>
-      <h2>Modo de operação</h2>
-      <p>Escolha como deseja controlar a irrigação.</p>
-    </div>
-  </div>
-
-  <div class="mode-options">
 
     <button
       type="button"
-      class="mode-option"
-      [class.selected]="modoAutomatico"
-      (click)="modoAutomatico = true">
-
-      <span class="mode-icon">🤖</span>
-
-      <div>
-        <strong>Automático</strong>
-        <small>O sistema segue as programações configuradas.</small>
-      </div>
-
-      <span class="selection-indicator"></span>
-
+      class="main-control-button"
+      [class.turn-off]="estado.sistemaLigado"
+      [disabled]="operacao.ocupado()"
+      (click)="alternarSistema(estado)">
+      <span>{{ estado.sistemaLigado ? '⏻' : '▶' }}</span>
+      {{ estado.sistemaLigado ? 'Desligar sistema' : 'Ligar sistema' }}
     </button>
 
-    <button
-      type="button"
-      class="mode-option"
-      [class.selected]="!modoAutomatico"
-      (click)="modoAutomatico = false">
+  </section>
 
-      <span class="mode-icon">🎮</span>
+  <!-- Indicadores de irrigação -->
+  <section class="metrics-grid">
 
+    <article class="metric-card">
+      <div class="metric-icon">💧</div>
+      <span>Consumo de água</span>
+      <strong>{{ estado.consumoLitrosHoje | number: '1.0-1' }} L</strong>
+      <small>Estimado hoje pela vazão dos setores</small>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon blue">◷</div>
+      <span>Tempo de funcionamento</span>
+      <strong>{{ estado.minutosHoje }} min</strong>
+      <small>Soma dos setores hoje</small>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon">◉</div>
+      <span>Setores ativos</span>
+      <strong>{{ setoresAtivos() }} / {{ estado.setores.length }}</strong>
+      <small>Setores em funcionamento</small>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-icon yellow">▦</div>
+      <span>Programações ativas</span>
+      <strong>{{ programacoesAtivas() }}</strong>
+      <small>Horários configurados</small>
+    </article>
+
+  </section>
+
+  <!-- Configuração do modo de operação -->
+  <section class="panel">
+
+    <div class="section-heading">
       <div>
-        <strong>Manual</strong>
-        <small>Você controla individualmente cada setor.</small>
+        <h2>Modo de operação</h2>
+        <p>Escolha como deseja controlar a irrigação.</p>
       </div>
-
-      <span class="selection-indicator"></span>
-
-    </button>
-
-  </div>
-
-</section>
-
-<!-- Setores de irrigação -->
-<section class="panel sectors-panel">
-
-  <div class="panel-heading">
-
-    <div>
-      <h2>Setores de irrigação</h2>
-      <p>Acompanhe e controle as áreas do seu sistema.</p>
     </div>
 
-    <span class="sector-count">{{ setores.length }} setores</span>
+    <div class="mode-options">
 
-  </div>
-
-  <div class="sectors-grid">
-
-    @for (setor of setores; track setor.id) {
-
-      <article class="sector-card">
-
-        <div class="sector-header">
-          <div class="sector-icon">💧</div>
-
-          <span
-            class="sector-status"
-            [class.active]="setor.ativo">
-
-            {{ setor.ativo ? 'Ligado' : 'Desligado' }}
-
-          </span>
+      <button
+        type="button"
+        class="mode-option"
+        [class.selected]="estado.modoAutomatico"
+        [attr.aria-pressed]="estado.modoAutomatico"
+        (click)="definirModo(estado, true)">
+        <span class="mode-icon">🤖</span>
+        <div>
+          <strong>Automático</strong>
+          <small>O sistema segue as programações configuradas.</small>
         </div>
+        <span class="selection-indicator"></span>
+      </button>
 
-        <h3>{{ setor.nome }}</h3>
-        <p class="sector-description">{{ setor.descricao }}</p>
-
-        <div class="sector-plant">
-          🌿 {{ setor.planta }}
+      <button
+        type="button"
+        class="mode-option"
+        [class.selected]="!estado.modoAutomatico"
+        [attr.aria-pressed]="!estado.modoAutomatico"
+        (click)="definirModo(estado, false)">
+        <span class="mode-icon">🎮</span>
+        <div>
+          <strong>Manual</strong>
+          <small>Você controla individualmente cada setor.</small>
         </div>
+        <span class="selection-indicator"></span>
+      </button>
 
-        <div class="sector-readings">
+    </div>
 
-          <div>
-            <span>Umidade do solo</span>
-            <strong>{{ setor.umidade }}%</strong>
+  </section>
+
+  <!-- Setores de irrigação -->
+  <section class="panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Setores de irrigação</h2>
+        <p>Acompanhe e controle as áreas do seu sistema.</p>
+      </div>
+      <button type="button" class="btn small" (click)="abrirSetor()">+ Novo setor</button>
+    </div>
+
+    @if (setorEmEdicao(); as setor) {
+      <form class="inline-form" [formGroup]="formularioSetor" (ngSubmit)="salvarSetor()">
+        <h3>{{ setor === 'novo' ? 'Novo setor' : 'Editar setor' }}</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="setorNome">Nome</label>
+            <input id="setorNome" type="text" formControlName="nome">
           </div>
-
-          <div>
-            <span>Duração prevista</span>
-            <strong>{{ setor.duracao }} min</strong>
+          <div class="form-field">
+            <label for="setorDescricao">Descrição (opcional)</label>
+            <input id="setorDescricao" type="text" formControlName="descricao">
           </div>
-
+          <div class="form-field">
+            <label for="setorDuracao">Duração manual (min)</label>
+            <input id="setorDuracao" type="number" min="1" max="240"
+                   formControlName="duracaoMinutos">
+          </div>
+          <div class="form-field">
+            <label for="setorVazao">Vazão (litros/min)</label>
+            <input id="setorVazao" type="number" step="any" formControlName="vazaoLitrosPorMinuto">
+          </div>
         </div>
-
-        <button
-          type="button"
-          class="sector-button"
-          [disabled]="modoAutomatico"
-          (click)="alternarSetor(setor)">
-
-          {{ modoAutomatico
-            ? 'Controle automático'
-            : (setor.ativo ? 'Desligar setor' : 'Ligar setor') }}
-
-        </button>
-
-      </article>
-
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="fechar()">Cancelar</button>
+          <button type="submit" class="btn" [disabled]="operacao.ocupado()">Salvar</button>
+        </div>
+      </form>
     }
 
-  </div>
+    <div class="sectors-grid">
 
-  @if (modoAutomatico) {
-    <p class="mode-hint">
-      ℹ️ Para controlar os setores individualmente, selecione o modo manual.
-    </p>
-  }
+      @for (setor of estado.setores; track setor.id) {
 
-</section>
+        <article class="sector-card">
 
-<!-- Programações -->
-<section class="panel schedules-panel">
+          <div class="sector-header">
+            <h3>{{ setor.nome }}</h3>
+            <span class="tag" [class.green]="setor.ativo">
+              {{ setor.ativo ? 'Ligado' : 'Desligado' }}
+            </span>
+          </div>
 
-  <div class="panel-heading">
-    <div>
-      <h2>Programação de irrigação</h2>
-      <p>Horários configurados para execução automática.</p>
+          <p>{{ setor.descricao }}</p>
+          <p>🌿 {{ setor.plantas.join(', ') || 'Nenhuma planta' }}</p>
+
+          <div class="sector-readings">
+            <div>
+              <span>Umidade do solo</span>
+              <strong>{{ setor.umidade | medida: 'UmidadeSolo' }}</strong>
+            </div>
+            <div>
+              <span>{{ setor.ativo ? 'Desliga às' : 'Duração manual' }}</span>
+              <strong>
+                {{ setor.ativo
+                  ? (setor.fimPrevisto | date: 'HH:mm')
+                  : setor.duracaoMinutos + ' min' }}
+              </strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn sector-button"
+            [disabled]="operacao.ocupado() || !podeAcionar(estado, setor)"
+            (click)="alternarSetor(setor)">
+            {{ setor.ativo ? 'Desligar setor' : 'Ligar setor' }}
+          </button>
+
+          <div class="actions">
+            <button type="button" class="btn secondary small" (click)="abrirSetor(setor)">
+              Editar
+            </button>
+            <button type="button" class="btn danger small" (click)="excluirSetor(setor)">
+              Excluir
+            </button>
+          </div>
+
+        </article>
+
+      } @empty {
+        <div class="empty-state">
+          <span>💧</span>
+          <strong>Nenhum setor cadastrado</strong>
+          <p>Os setores são as áreas da horta que recebem plantas, sensores e irrigação.</p>
+        </div>
+      }
+
     </div>
-  </div>
 
-  <div class="schedule-list">
+    @if (estado.modoAutomatico && estado.setores.length) {
+      <p class="mode-hint">ℹ️ Para ligar os setores individualmente, selecione o modo manual.</p>
+    }
 
-    @for (programacao of programacoes; track programacao.id) {
+  </section>
+
+  <!-- Programações -->
+  <section class="panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Programação de irrigação</h2>
+        <p>Horários executados no modo automático.</p>
+      </div>
+      <button
+        type="button"
+        class="btn small"
+        [disabled]="!estado.setores.length"
+        (click)="abrirProgramacao()">
+        + Nova programação
+      </button>
+    </div>
+
+    @if (programacaoEmEdicao(); as programacao) {
+      <form class="inline-form" [formGroup]="formularioProgramacao"
+            (ngSubmit)="salvarProgramacao()">
+        <h3>{{ programacao === 'nova' ? 'Nova programação' : 'Editar programação' }}</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="programacaoNome">Nome</label>
+            <input id="programacaoNome" type="text" formControlName="nome">
+          </div>
+          <div class="form-field">
+            <label for="programacaoSetor">Setor</label>
+            <select id="programacaoSetor" formControlName="setorId">
+              @for (setor of estado.setores; track setor.id) {
+                <option [value]="setor.id">{{ setor.nome }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="programacaoHorario">Horário</label>
+            <input id="programacaoHorario" type="time" formControlName="horario">
+          </div>
+          <div class="form-field">
+            <label for="programacaoDuracao">Duração (min)</label>
+            <input id="programacaoDuracao" type="number" min="1" max="240"
+                   formControlName="duracaoMinutos">
+          </div>
+        </div>
+        <div class="week-days" role="group" aria-label="Dias da semana">
+          @for (nome of dias; track nome; let dia = $index) {
+            <button
+              type="button"
+              class="btn small"
+              [class.secondary]="!diasSelecionados().includes(dia)"
+              [attr.aria-pressed]="diasSelecionados().includes(dia)"
+              (click)="alternarDia(dia)">
+              {{ nome }}
+            </button>
+          }
+        </div>
+        @if (!diasSelecionados().length) {
+          <p class="mensagem erro">Selecione pelo menos um dia da semana.</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="fechar()">Cancelar</button>
+          <button type="submit" class="btn" [disabled]="operacao.ocupado()">Salvar</button>
+        </div>
+      </form>
+    }
+
+    @for (programacao of estado.programacoes; track programacao.id) {
 
       <article class="schedule-item">
-
-        <div class="schedule-icon">◷</div>
-
+        <strong class="schedule-time">{{ programacao.horario.slice(0, 5) }}</strong>
         <div class="schedule-information">
           <strong>{{ programacao.nome }}</strong>
           <small>
-            {{ programacao.dias }} · {{ programacao.duracao }} minutos
+            {{ programacao.nomeSetor }} · {{ descreverDias(programacao.dias) }} ·
+            {{ programacao.duracaoMinutos }} minutos
           </small>
         </div>
-
-        <strong class="schedule-time">{{ programacao.horario }}</strong>
-
         <button
           type="button"
-          class="schedule-toggle"
-          [class.enabled]="programacao.ativa"
-          [attr.aria-label]="programacao.ativa
-            ? 'Desativar programação'
-            : 'Ativar programação'"
+          class="btn small"
+          [class.secondary]="!programacao.ativa"
+          [attr.aria-label]="programacao.ativa ? 'Desativar programação' : 'Ativar programação'"
           [attr.aria-pressed]="programacao.ativa"
           (click)="alternarProgramacao(programacao)">
-
           {{ programacao.ativa ? 'Ativa' : 'Inativa' }}
-
         </button>
-
+        <button type="button" class="btn secondary small" (click)="abrirProgramacao(programacao)">
+          Editar
+        </button>
+        <button type="button" class="btn danger small" (click)="excluirProgramacao(programacao)">
+          Excluir
+        </button>
       </article>
 
+    } @empty {
+      <div class="empty-state">
+        <strong>Nenhuma programação cadastrada</strong>
+        <p>Crie um horário para irrigar automaticamente.</p>
+      </div>
     }
 
-  </div>
+  </section>
 
-</section>
+}

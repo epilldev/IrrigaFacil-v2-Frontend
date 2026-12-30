@@ -1,76 +1,76 @@
 
 <!--
   Estrutura principal da aplicação IrrigaFácil 2.0.
-  A sidebar permanece visível durante a navegação.
+  A sidebar permanece visível durante a navegação autenticada.
   O RouterOutlet apresenta a funcionalidade selecionada.
 -->
 
 <div class="app-layout">
 
-  <!-- Menu lateral compartilhado entre todas as páginas -->
-  <aside class="sidebar">
+  @if (usuario(); as usuario) {
 
-    <div class="brand">
-      <span class="brand-icon">🌱</span>
-      <div>
-        <h2>IrrigaFácil</h2>
-        <small>SMART IRRIGATION</small>
-      </div>
-    </div>
+    <!-- Menu lateral compartilhado entre todas as páginas -->
+    <aside class="sidebar">
 
-    <div class="menu-label">MENU PRINCIPAL</div>
-
-    <nav aria-label="Menu principal">
-
-      <a class="menu-item" routerLink="/painel"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        ▦ <span>Dashboard</span>
-      </a>
-
-      <a class="menu-item" routerLink="/plantas"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        🌿 <span>Minhas plantas</span>
-      </a>
-
-      <a class="menu-item" routerLink="/irrigacao"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        💧 <span>Irrigação</span>
-      </a>
-
-      <a class="menu-item" routerLink="/sensores"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        ◉ <span>Sensores</span>
-      </a>
-
-      <a class="menu-item" routerLink="/historico"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        ▤ <span>Histórico</span>
-      </a>
-
-    </nav>
-
-    <div class="sidebar-bottom">
-
-      <a class="menu-item" routerLink="/configuracoes"
-         routerLinkActive="active" ariaCurrentWhenActive="page">
-        ⚙ <span>Configurações</span>
-      </a>
-
-      <div class="profile">
-        <div class="avatar">U</div>
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
         <div>
-          <strong>Usuário</strong>
-          <small>Administrador</small>
+          <h2>IrrigaFácil</h2>
+          <small>SMART IRRIGATION</small>
         </div>
       </div>
 
-    </div>
+      <div class="menu-label">MENU PRINCIPAL</div>
 
-  </aside>
+      <nav aria-label="Menu principal">
+
+        @if (usuario.perfil === 'Produtor') {
+          @for (item of menu; track item.rota) {
+            <a class="menu-item" [routerLink]="item.rota" [attr.aria-label]="item.nome"
+               routerLinkActive="active" ariaCurrentWhenActive="page">
+              {{ item.icone }} <span>{{ item.nome }}</span>
+            </a>
+          }
+        } @else {
+          <a class="menu-item" routerLink="/administracao" aria-label="Hortas"
+             routerLinkActive="active" ariaCurrentWhenActive="page">
+            🏡 <span>Hortas</span>
+          </a>
+        }
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        @if (usuario.perfil === 'Produtor') {
+          <a class="menu-item" routerLink="/configuracoes" aria-label="Configurações"
+             routerLinkActive="active" ariaCurrentWhenActive="page">
+            ⚙ <span>Configurações</span>
+          </a>
+        }
+
+        <button type="button" class="menu-item" aria-label="Sair" (click)="sair()">
+          ⏻ <span>Sair</span>
+        </button>
+
+        <div class="profile">
+          <div class="avatar">{{ usuario.nome.charAt(0).toUpperCase() }}</div>
+          <div>
+            <strong>{{ usuario.nome }}</strong>
+            <small>{{ usuario.nomeHorta ?? 'Administrador' }}</small>
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+  }
 
   <!-- Área onde cada página será carregada -->
   <main class="main-content">
-    <router-outlet></router-outlet>
+    <app-mensagens [operacao]="operacao" />
+    <router-outlet />
   </main>
 
 </div>

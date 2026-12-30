@@ -1,0 +1,169 @@
+<!-- Painel do administrador: visão de todas as hortas cadastradas. -->
+
+<header class="page-header">
+  <div>
+    <span class="section-label">ADMINISTRAÇÃO</span>
+    <h1>Hortas cadastradas</h1>
+    <p>Acompanhe todas as hortas que utilizam o IrrigaFácil.</p>
+  </div>
+</header>
+
+<app-mensagens [operacao]="operacao" [erroCarga]="dados.erro()" />
+
+@if (senhaTemporaria(); as nova) {
+  <div class="mensagem aviso" role="status">
+    Senha temporária de {{ nova.horta.responsavel }} ({{ nova.horta.nome }}). Copie agora, pois ela
+    não será apresentada novamente.
+    <code class="secret">{{ nova.senha }}</code>
+  </div>
+}
+
+@if (dados.valor(); as painel) {
+  <section class="metrics-grid">
+    <article class="metric-card">
+      <div class="metric-icon">🏡</div>
+      <span>Hortas ativas</span>
+      <strong>{{ painel.hortasAtivas }} / {{ painel.totalHortas }}</strong>
+      <small>Com acesso liberado</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon">🌿</div>
+      <span>Plantas</span>
+      <strong>{{ painel.totalPlantas }}</strong>
+      <small>Em todas as hortas</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon blue">📡</div>
+      <span>Sensores</span>
+      <strong>{{ painel.totalSensores }}</strong>
+      <small>Em todas as hortas</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon blue">💧</div>
+      <span>Irrigando agora</span>
+      <strong>{{ painel.hortasIrrigando }}</strong>
+      <small>Hortas com setores ligados</small>
+    </article>
+  </section>
+
+  @if (detalhe(); as consulta) {
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Últimas atividades de {{ consulta.horta.nome }}</h2>
+          <p>
+            {{ consulta.horta.sistemaLigado ? 'Sistema ligado' : 'Sistema desligado' }} ·
+            {{ consulta.horta.modoAutomatico ? 'Modo automático' : 'Modo manual' }} ·
+            {{ consulta.horta.totalSetores }} setores · Cadastro em
+            {{ consulta.horta.dataCadastro | date: 'dd/MM/yyyy' }}
+          </p>
+        </div>
+        <button type="button" class="btn secondary small" (click)="detalhe.set(null)">
+          Fechar
+        </button>
+      </div>
+      @for (evento of consulta.atividades; track evento.id) {
+        <article class="event-item">
+          <span class="event-icon">{{ icones[evento.tipo] }}</span>
+          <div>
+            <strong>{{ evento.titulo }}</strong>
+            <p>{{ evento.descricao }}</p>
+          </div>
+          <time>{{ evento.ocorridoEm | date: 'dd/MM/yyyy HH:mm' }}</time>
+        </article>
+      }
+    </section>
+  }
+
+  <section class="panel">
+    <div class="section-heading">
+      <h2>Hortas</h2>
+      <span class="results-count">{{ hortasFiltradas().length }} resultados</span>
+    </div>
+
+    <div class="search-container">
+      <span aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        placeholder="Pesquisar por horta, localização ou responsável..."
+        aria-label="Pesquisar hortas"
+        [value]="termoPesquisa()"
+        (input)="termoPesquisa.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Horta</th>
+            <th>Responsável</th>
+            <th>Plantas</th>
+            <th>Sensores</th>
+            <th>Última atividade</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (horta of hortasFiltradas(); track horta.id) {
+            <tr>
+              <td>
+                <strong>{{ horta.nome }}</strong>
+                <small>{{ horta.localizacao }}</small>
+              </td>
+              <td>
+                <strong>{{ horta.responsavel }}</strong>
+                <small>{{ horta.email }}</small>
+              </td>
+              <td>{{ horta.totalPlantas }}</td>
+              <td>
+                {{ horta.totalSensores }}
+                <small>
+                  {{
+                    horta.origemLeituras === 'Manual'
+                      ? 'Leituras manuais'
+                      : horta.sensoresOnline + ' online'
+                  }}
+                </small>
+              </td>
+              <td>{{ horta.ultimaAtividade | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="tag" [class]="horta.ativa ? 'green' : 'red'">
+                  {{ horta.ativa ? 'Ativa' : 'Desativada' }}
+                </span>
+              </td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn secondary small" (click)="abrir(horta)">
+                    Atividades
+                  </button>
+                  <button type="button" class="btn secondary small" (click)="redefinirSenha(horta)">
+                    Nova senha
+                  </button>
+                  <button
+                    type="button"
+                    class="btn small"
+                    [class.danger]="horta.ativa"
+                    (click)="alternarSituacao(horta)"
+                  >
+                    {{ horta.ativa ? 'Desativar' : 'Reativar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <span>🏡</span>
+                  <strong>Nenhuma horta encontrada</strong>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

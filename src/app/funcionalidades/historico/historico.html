@@ -1,4 +1,3 @@
-
 <!--
   Página de histórico do IrrigaFácil 2.0.
 
@@ -8,154 +7,110 @@
 
 <!-- Cabeçalho -->
 <header class="page-header">
-
   <div>
     <span class="section-label">REGISTROS DO SISTEMA</span>
     <h1>Histórico de atividades</h1>
     <p>Consulte os eventos e acompanhe tudo o que acontece no sistema.</p>
   </div>
-
-  <span class="history-status">
-    <span class="status-dot"></span>
-    Histórico atualizado
-  </span>
-
 </header>
 
-<!-- Indicadores -->
-<section class="history-metrics">
+<app-mensagens [erroCarga]="dados.erro()" />
 
-  <article class="metric-card">
-    <div class="metric-icon total-icon">▤</div>
-    <span>Total de eventos</span>
-    <strong>{{ totalEventos }}</strong>
-    <small>Registros disponíveis</small>
-  </article>
+@if (dados.valor(); as historico) {
 
-  <article class="metric-card">
-    <div class="metric-icon irrigation-icon">💧</div>
-    <span>Irrigações</span>
-    <strong>{{ totalIrrigacoes }}</strong>
-    <small>Eventos de irrigação</small>
-  </article>
+  <!-- Indicadores -->
+  <section class="metrics-grid">
 
-  <article class="metric-card">
-    <div class="metric-icon sensor-icon">📡</div>
-    <span>Leituras de sensores</span>
-    <strong>{{ totalLeituras }}</strong>
-    <small>Registros recebidos</small>
-  </article>
+    <article class="metric-card">
+      <div class="metric-icon blue">▤</div>
+      <span>Total de eventos</span>
+      <strong>{{ historico.total }}</strong>
+      <small>Registros disponíveis</small>
+    </article>
 
-  <article class="metric-card">
-    <div class="metric-icon alert-icon">⚠️</div>
-    <span>Alertas</span>
-    <strong>{{ totalAlertas }}</strong>
-    <small>Ocorrências registradas</small>
-  </article>
+    <article class="metric-card">
+      <div class="metric-icon">💧</div>
+      <span>Irrigações</span>
+      <strong>{{ historico.totalIrrigacoes }}</strong>
+      <small>Eventos de irrigação</small>
+    </article>
 
-</section>
+    <article class="metric-card">
+      <div class="metric-icon blue">📡</div>
+      <span>Sensores</span>
+      <strong>{{ historico.totalSensores }}</strong>
+      <small>Eventos de sensores</small>
+    </article>
 
-<!-- Filtros e registros -->
-<section class="panel history-panel">
+    <article class="metric-card">
+      <div class="metric-icon yellow">⚠️</div>
+      <span>Alertas</span>
+      <strong>{{ historico.totalAlertas }}</strong>
+      <small>Ocorrências registradas</small>
+    </article>
 
-  <div class="section-heading">
-    <div>
-      <h2>Registro de atividades</h2>
-      <p>Consulte os eventos registrados pelo IrrigaFácil.</p>
+  </section>
+
+  <!-- Filtros e registros -->
+  <section class="panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Registro de atividades</h2>
+        <p>Consulte os eventos registrados pelo IrrigaFácil.</p>
+      </div>
+      <span class="results-count">{{ historico.totalFiltrado }} resultados</span>
     </div>
 
-    <span class="results-count">
-      {{ eventosFiltrados.length }} resultados
-    </span>
-  </div>
+    <!-- Área de filtros -->
+    <div class="filters">
 
-  <!-- Área de filtros -->
-  <div class="filters">
+      <div class="search-container">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          maxlength="100"
+          placeholder="Pesquisar atividade ou localização..."
+          aria-label="Pesquisar histórico"
+          [value]="termoPesquisa()"
+          (input)="pesquisar($any($event.target).value)">
+      </div>
 
-    <div class="search-container">
-      <span>⌕</span>
+      <div class="form-field">
+        <select
+          aria-label="Filtrar por tipo de evento"
+          [value]="tipoSelecionado()"
+          (change)="filtrar($any($event.target).value)">
+          <option value="">Todos os eventos</option>
+          <option value="Irrigacao">Irrigação</option>
+          <option value="Sensor">Sensores</option>
+          <option value="Sistema">Sistema</option>
+        </select>
+      </div>
 
-      <input
-        type="search"
-        placeholder="Pesquisar atividade ou localização..."
-        aria-label="Pesquisar histórico"
-        [value]="termoPesquisa"
-        (input)="termoPesquisa = $any($event.target).value">
+      <button type="button" class="btn secondary" (click)="limparFiltros()">Limpar filtros</button>
+
     </div>
 
-    <select
-      aria-label="Filtrar por tipo de evento"
-      [value]="tipoSelecionado"
-      (change)="tipoSelecionado = $any($event.target).value">
+    <!-- Lista de eventos -->
+    @for (evento of historico.itens; track evento.id) {
 
-      <option value="Todos">Todos os eventos</option>
-      <option value="Irrigação">Irrigação</option>
-      <option value="Sensor">Sensores</option>
-      <option value="Sistema">Sistema</option>
-
-    </select>
-
-    <button
-      type="button"
-      class="clear-button"
-      (click)="limparFiltros()">
-
-      Limpar filtros
-
-    </button>
-
-  </div>
-
-  <!-- Lista de eventos -->
-  <div class="history-list">
-
-    @for (evento of eventosFiltrados; track evento.id) {
-
-      <article class="history-item">
-
-        <div class="event-icon">
-          {{ evento.icone }}
-        </div>
-
-        <div class="event-information">
-
-          <div class="event-title">
-            <strong>{{ evento.titulo }}</strong>
-
-            <span
-              class="event-category"
-              [class.irrigation]="evento.tipo === 'Irrigação'"
-              [class.sensor]="evento.tipo === 'Sensor'"
-              [class.system]="evento.tipo === 'Sistema'">
-
-              {{ evento.tipo }}
-
-            </span>
-          </div>
-
-          <p>{{ evento.descricao }}</p>
-
-          <small>📍 {{ evento.localizacao }}</small>
-
-        </div>
-
-        <div class="event-metadata">
-
-          <strong>{{ formatarData(evento.data) }}</strong>
-          <span>{{ evento.horario }}</span>
-
-          <span
-            class="event-status"
-            [class.completed]="evento.status === 'Concluído'"
-            [class.warning]="evento.status === 'Alerta'"
-            [class.informative]="evento.status === 'Informativo'">
-
-            {{ evento.status }}
-
+      <article class="event-item">
+        <span class="event-icon">{{ icones[evento.tipo] }}</span>
+        <div>
+          <strong>{{ evento.titulo }}</strong>
+          <span class="tag category" [class]="tipos[evento.tipo].cor">
+            {{ tipos[evento.tipo].nome }}
           </span>
-
+          <p>{{ evento.descricao }}</p>
+          <small>📍 {{ evento.localizacao }}</small>
         </div>
-
+        <div class="event-metadata">
+          <time>{{ evento.ocorridoEm | date: 'dd/MM/yyyy HH:mm' }}</time>
+          <span class="tag" [class]="status[evento.status].cor">
+            {{ status[evento.status].nome }}
+          </span>
+        </div>
       </article>
 
     } @empty {
@@ -164,26 +119,20 @@
         <span>🔎</span>
         <strong>Nenhuma atividade encontrada</strong>
         <p>Experimente alterar os filtros ou a pesquisa.</p>
-
-        <button
-          type="button"
-          class="clear-button"
-          (click)="limparFiltros()">
-
-          Limpar pesquisa
-
-        </button>
       </div>
 
     }
 
-  </div>
+    @if (totalPaginas() > 1) {
+      <nav class="pagination" aria-label="Páginas do histórico">
+        <button type="button" class="btn secondary small" [disabled]="pagina() === 1"
+                (click)="irPara(pagina() - 1)">Anterior</button>
+        <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+        <button type="button" class="btn secondary small" [disabled]="pagina() >= totalPaginas()"
+                (click)="irPara(pagina() + 1)">Próxima</button>
+      </nav>
+    }
 
-</section>
+  </section>
 
-<!-- Aviso sobre a origem dos dados -->
-<div class="information-note">
-  <span>ℹ️</span>
-  Os registros desta versão são demonstrativos. O histórico real será
-  alimentado pelos eventos e dados persistidos no backend.
-</div>
+}

@@ -1,0 +1,22 @@
+<section class="access-card">
+  <span class="brand-icon">🌱</span>
+  <h1>Entrar no IrrigaFácil</h1>
+  <p>Acompanhe suas plantas e mantenha a irrigação sob controle.</p>
+
+  <app-mensagens [operacao]="operacao" />
+
+  <form [formGroup]="formulario" (ngSubmit)="entrar()">
+    <div class="form-field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" formControlName="email" />
+    </div>
+    <div class="form-field">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" formControlName="senha" />
+      <small>Esqueceu a senha? Peça uma nova ao administrador.</small>
+    </div>
+    <button type="submit" class="btn" [disabled]="operacao.ocupado()">Entrar</button>
+  </form>
+
+  <footer><a routerLink="/cadastro">Cadastrar uma nova horta</a></footer>
+</section>

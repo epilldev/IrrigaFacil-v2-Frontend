@@ -1,139 +1,133 @@
 
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Mensagens } from '../../compartilhado/mensagens';
+import { Api } from '../../nucleo/api';
+import { CondicaoPlanta, Planta, Setor } from '../../nucleo/modelos';
+import { Operacao, usarDados } from '../../nucleo/operacao';
+import { Sessao } from '../../nucleo/sessao';
+import { deCelsius, MedidaPipe, paraCelsius, simboloTemperatura } from '../../utils/formatos';
 import { normalizarTexto } from '../../utils/texto';
 
-/**
- * Representa uma planta cadastrada no sistema.
- *
- * Inicialmente, os dados são simulados.
- * Posteriormente, serão carregados pela API do IrrigaFácil.
- */
-interface Planta {
-  id: number;
-  nome: string;
-  especie: string;
-  localizacao: string;
-  umidade: number;
-  temperatura: number;
-  status: 'Saudável' | 'Atenção' | 'Crítico';
-  icone: string;
-}
+/** Texto e cor de cada condição. */
+const CONDICOES: Record<CondicaoPlanta, { nome: string; cor: string }> = {
+  Saudavel: { nome: 'Saudável', cor: 'green' },
+  Atencao: { nome: 'Atenção', cor: 'yellow' },
+  Critico: { nome: 'Crítico', cor: 'red' },
+  SemDados: { nome: 'Sem leituras', cor: '' }
+};
 
 /**
  * Componente responsável pelo gerenciamento das plantas.
  *
- * Apresenta as plantas cadastradas, seus indicadores
- * e permite pesquisar os registros disponíveis.
+ * Apresenta as plantas cadastradas com as leituras de seus
+ * setores e permite pesquisar, cadastrar, editar e excluir.
  */
 @Component({
   selector: 'app-plantas',
-  standalone: true,
-  imports: [],
+  imports: [ReactiveFormsModule, RouterLink, MedidaPipe, Mensagens],
   templateUrl: './plantas.html',
   styleUrl: './plantas.scss'
 })
 export class Plantas {
+  private readonly api = inject(Api);
 
-  /** Texto utilizado para pesquisar plantas pelo nome ou espécie. */
-  termoPesquisa = '';
+  readonly unidade = inject(Sessao).unidade;
+  readonly simbolo = computed(() => simboloTemperatura(this.unidade()));
+  readonly condicoes = CONDICOES;
+  readonly operacao = new Operacao();
+  readonly dados = usarDados(() => this.api.listarPlantas());
+  readonly setores = signal<Setor[] | null>(null);
 
-  /** Dados simulados das plantas cadastradas. */
-  plantas: Planta[] = [
-    {
-      id: 1,
-      nome: 'Samambaia',
-      especie: 'Nephrolepis exaltata',
-      localizacao: 'Sala de estar',
-      umidade: 72,
-      temperatura: 25,
-      status: 'Saudável',
-      icone: '🌿'
-    },
-    {
-      id: 2,
-      nome: 'Espada-de-São-Jorge',
-      especie: 'Dracaena trifasciata',
-      localizacao: 'Varanda',
-      umidade: 38,
-      temperatura: 27,
-      status: 'Atenção',
-      icone: '🪴'
-    },
-    {
-      id: 3,
-      nome: 'Costela-de-Adão',
-      especie: 'Monstera deliciosa',
-      localizacao: 'Jardim interno',
-      umidade: 65,
-      temperatura: 26,
-      status: 'Saudável',
-      icone: '🌱'
-    },
-    {
-      id: 4,
-      nome: 'Lírio-da-Paz',
-      especie: 'Spathiphyllum wallisii',
-      localizacao: 'Quarto',
-      umidade: 22,
-      temperatura: 29,
-      status: 'Crítico',
-      icone: '🌸'
-    },
-    {
-      id: 5,
-      nome: 'Jiboia',
-      especie: 'Epipremnum aureum',
-      localizacao: 'Cozinha',
-      umidade: 61,
-      temperatura: 24,
-      status: 'Saudável',
-      icone: '🍃'
-    },
-    {
-      id: 6,
-      nome: 'Suculenta',
-      especie: 'Echeveria elegans',
-      localizacao: 'Varanda',
-      umidade: 55,
-      temperatura: 28,
-      status: 'Saudável',
-      icone: '🌵'
-    }
-  ];
+  /** Texto utilizado para pesquisar plantas pelo nome, espécie ou localização. */
+  readonly termoPesquisa = signal('');
 
-  /**
-   * Retorna as plantas de acordo com o texto pesquisado.
-   */
-  get plantasFiltradas(): Planta[] {
-    const termo = normalizarTexto(this.termoPesquisa.trim());
+  /** Planta em edição, 'nova' durante um cadastro ou nulo com o formulário fechado. */
+  readonly emEdicao = signal<Planta | 'nova' | null>(null);
 
-    if (!termo) {
-      return this.plantas;
-    }
+  readonly formulario = inject(FormBuilder).nonNullable.group({
+    nome: ['', [Validators.required, Validators.maxLength(100)]],
+    especie: ['', [Validators.required, Validators.maxLength(150)]],
+    setorId: ['', Validators.required],
+    umidadeMinima: [40, [Validators.required, Validators.min(0), Validators.max(100)]],
+    umidadeMaxima: [70, [Validators.required, Validators.min(0), Validators.max(100)]],
+    temperaturaMinima: [18, Validators.required],
+    temperaturaMaxima: [30, Validators.required],
+    ativa: [true]
+  });
 
-    return this.plantas.filter(planta =>
-      normalizarTexto(planta.nome).includes(termo) ||
-      normalizarTexto(planta.especie).includes(termo) ||
-      normalizarTexto(planta.localizacao).includes(termo)
+  readonly plantas = computed(() => this.dados.valor() ?? []);
+
+  /** Plantas de acordo com o texto pesquisado. */
+  readonly plantasFiltradas = computed(() => {
+    const termo = normalizarTexto(this.termoPesquisa().trim());
+    return this.plantas().filter(planta =>
+      [planta.nome, planta.especie, planta.localizacao]
+        .some(texto => normalizarTexto(texto).includes(termo))
     );
+  });
+
+  /** Quantidade de plantas ativas em situação saudável. */
+  readonly plantasSaudaveis = computed(() =>
+    this.plantas().filter(planta => planta.ativa && planta.condicao === 'Saudavel').length
+  );
+
+  /** Quantidade de plantas ativas que precisam de atenção. */
+  readonly plantasComAtencao = computed(() =>
+    this.plantas().filter(planta =>
+      planta.ativa && (planta.condicao === 'Atencao' || planta.condicao === 'Critico')
+    ).length
+  );
+
+  constructor() {
+    void this.operacao.executar(async () => this.setores.set(await this.api.listarSetores()));
   }
 
-  /** Quantidade total de plantas cadastradas. */
-  get totalPlantas(): number {
-    return this.plantas.length;
+  /** Abre o formulário vazio ou com os dados de uma planta. */
+  abrir(planta?: Planta): void {
+    const converter = (valor: number) => deCelsius(valor, this.unidade());
+    this.operacao.limpar();
+    this.formulario.reset({
+      setorId: this.setores()?.[0]?.id ?? '',
+      ...planta,
+      temperaturaMinima: converter(planta?.temperaturaMinima ?? 18),
+      temperaturaMaxima: converter(planta?.temperaturaMaxima ?? 30)
+    });
+    this.emEdicao.set(planta ?? 'nova');
   }
 
-  /** Quantidade de plantas em situação saudável. */
-  get plantasSaudaveis(): number {
-    return this.plantas.filter(
-      planta => planta.status === 'Saudável'
-    ).length;
+  fechar(): void {
+    this.emEdicao.set(null);
   }
 
-  /** Quantidade de plantas que precisam de atenção. */
-  get plantasComAtencao(): number {
-    return this.plantas.filter(
-      planta => planta.status !== 'Saudável'
-    ).length;
+  async salvar(): Promise<void> {
+    this.formulario.markAllAsTouched();
+    const planta = this.emEdicao();
+    if (this.formulario.invalid || !planta) return;
+
+    const valores = this.formulario.getRawValue();
+    const concluida = await this.operacao.executar(
+      () => this.api.salvarPlanta(
+        {
+          ...valores,
+          temperaturaMinima: paraCelsius(valores.temperaturaMinima, this.unidade()),
+          temperaturaMaxima: paraCelsius(valores.temperaturaMaxima, this.unidade())
+        },
+        planta === 'nova' ? undefined : planta.id
+      ),
+      'Planta salva.'
+    );
+    if (concluida) {
+      this.fechar();
+      await this.dados.carregar();
+    }
+  }
+
+  async excluir(planta: Planta): Promise<void> {
+    if (!confirm(`Excluir a planta "${planta.nome}"?`)) return;
+    if (await this.operacao.executar(() => this.api.excluirPlanta(planta.id), 'Planta excluída.')) {
+      await this.dados.carregar();
+    }
   }
 }
