@@ -1,59 +1,55 @@
-# IrrigaFacilWeb
+# IrrigaFácil 2.0 — Front-end
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+Interface web do IrrigaFácil, em Angular 22. Consome a API do repositório
+[IrrigaFacil-v2-Backend](https://github.com/epilldev/IrrigaFacil-v2-Backend).
 
-## Development server
+## Executar
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Com a API em `http://localhost:5080`:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Acesse `http://localhost:4200`. As chamadas para `/api` são encaminhadas à API pelo
+`proxy.conf.json`, então o cookie de sessão funciona sem configurar CORS.
+
+## Verificar
 
 ```bash
-ng generate --help
+npm test -- --watch=false
+npm run build
+npm audit
 ```
 
-## Building
+## Páginas
 
-To build the project run:
+| Rota | Perfil | Função |
+|---|---|---|
+| `/entrar`, `/cadastro` | Visitante | Acesso e cadastro da horta |
+| `/painel` | Produtor | Indicadores e atividades recentes |
+| `/plantas` | Produtor | Plantas, faixas ideais e condição atual |
+| `/irrigacao` | Produtor | Sistema, setores e programações |
+| `/sensores` | Produtor | Sensores, leituras e registro manual |
+| `/historico` | Produtor | Pesquisa de eventos |
+| `/configuracoes` | Produtor | Origem das leituras, preferências, chave dos dispositivos e senha |
+| `/administracao` | Administrador | Todas as hortas cadastradas |
 
-```bash
-ng build
-```
+O registro manual de leituras aparece em `/sensores` quando a origem **Manual** está
+selecionada em `/configuracoes`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Organização
 
-## Running unit tests
+- `src/app/nucleo`: contratos e cliente da API, sessão, guardas de rota e atualização periódica.
+- `src/app/compartilhado`: componentes usados em várias páginas.
+- `src/app/funcionalidades`: uma pasta por página.
+- `src/app/utils`: formatação de medidas e textos.
+- `src/styles.scss`: elementos visuais comuns.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+As temperaturas trafegam sempre em Celsius; a conversão para Fahrenheit ocorre só na interface.
 
-```bash
-ng test
-```
+## Publicar
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+A própria API pode servir a interface: copie o conteúdo de
+`dist/irriga-facil-web/browser` para a pasta `wwwroot` da API publicada.
